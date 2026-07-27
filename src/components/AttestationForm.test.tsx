@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest'
 import AttestationForm from './AttestationForm'
@@ -215,6 +215,38 @@ describe('AttestationForm', () => {
       const errorText = screen.getByText(/Evidence is required/)
       const errorId = errorText.getAttribute('id')
       expect(describedBy).toContain(errorId)
+    })
+  })
+
+  describe('submission edge cases', () => {
+    it('rejects evidence that exceeds 500 characters', () => {
+      renderForm()
+
+      const evidenceTextarea = screen.getByRole('textbox', { name: /evidence/i })
+      const submitButton = screen.getByRole('button', { name: /submit attestation/i })
+
+      fireEvent.change(evidenceTextarea, { target: { value: 'x'.repeat(501) } })
+      fireEvent.click(submitButton)
+
+      expect(
+        screen.getByText(/Evidence cannot exceed 500 characters/)
+      ).toBeInTheDocument()
+    })
+  })
+
+  describe('disabled state during async operations', () => {
+    it('prevents submission when the form is disabled', () => {
+      const onSubmit = vi.fn()
+      render(
+        <SettingsProvider>
+          <ToastProvider>
+            <AttestationForm onSubmitSuccess={onSubmit} disabled={true} />
+          </ToastProvider>
+        </SettingsProvider>
+      )
+
+      const disabledSubmit = screen.getByRole('button', { name: /submit attestation/i })
+      expect(disabledSubmit).toBeDisabled()
     })
   })
 })

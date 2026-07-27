@@ -10,6 +10,8 @@ const TIMEOUTS: Record<ToastSeverity, number> = {
   danger: 0,
 }
 
+const MAX_TOASTS = 3
+
 interface ToastContextValue {
   addToast: (severity: ToastSeverity, message: string) => void
   removeToast: (id: string) => void
@@ -63,7 +65,21 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
       const id = String(++idCounter.current)
       const newToast: ToastData = { id, severity, message }
 
-      setToasts((prev: ToastData[]) => [...prev, newToast])
+      setToasts((prev: ToastData[]) => {
+        const next = [...prev, newToast]
+        if (next.length > MAX_TOASTS) {
+          const dropped = next.slice(0, next.length - MAX_TOASTS)
+          dropped.forEach((t: ToastData) => {
+            const timerId = timeoutsMap.current.get(t.id)
+            if (timerId) {
+              clearTimeout(timerId)
+              timeoutsMap.current.delete(t.id)
+            }
+          })
+          return next.slice(next.length - MAX_TOASTS)
+        }
+        return next
+      })
 
       // compute timeout: settings `autoDismiss` can override default TIMEOUTS
       let timeout = TIMEOUTS[severity]
