@@ -57,3 +57,11 @@ export const Loading: Story = {
     isLoading: true,
   },
 };
+
+export const MinThreshold: Story = {
+  args: {
+    value: '5.00',
+    balance: 1000,
+    min: 10,
+  },
+};

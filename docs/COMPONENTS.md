@@ -229,6 +229,7 @@ Source: [`src/components/AmountInput.tsx`](../src/components/AmountInput.tsx). F
 | `value`            | `string`                                                                            | Required           |
 | `onChange`         | `(value: string) => void`                                                           | Required           |
 | `balance`          | `number`                                                                            | Required           |
+| `min`              | `number`                                                                            | `undefined`        |
 | `presets`          | `number[]`                                                                          | `[100, 500, 1000]` |
 | `currencyLabel`    | `string`                                                                            | `'USDC'`           |
 | `error`            | `string`                                                                            | `undefined`        |
@@ -239,7 +240,7 @@ Accessibility: uses a native input with `inputMode="decimal"`, disables browser 
 Tokens: border, danger-border, slate, focus, font, motion, radius, spacing, surface, and text tokens.
 
 ```tsx
-<AmountInput value={amount} onChange={setAmount} balance={availableUsdc} error={amountError} />
+<AmountInput value={amount} onChange={setAmount} balance={availableUsdc} min={minBondAmount} error={amountError} />
 ```
 
 ## TrustGauge

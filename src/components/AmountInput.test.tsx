@@ -225,5 +225,65 @@ describe('AmountInput', () => {
       renderInput({ value: '', balance: 100, onValidityChange })
       expect(onValidityChange).toHaveBeenCalledWith(true)
     })
+
+    it('calls onValidityChange(true) when value is valid and above min', () => {
+      const onValidityChange = vi.fn()
+      renderInput({ value: '100.00', balance: 1000, min: 50, onValidityChange })
+      expect(onValidityChange).toHaveBeenCalledWith(true)
+    })
+  })
+
+  describe('below-min validation', () => {
+    it('calls onValidityChange(false) when value is below min', () => {
+      const onValidityChange = vi.fn()
+      renderInput({ value: '10.00', balance: 1000, min: 50, onValidityChange })
+      expect(onValidityChange).toHaveBeenCalledWith(false)
+    })
+
+    it('shows inline error when value is below min', () => {
+      renderInput({ value: '10.00', balance: 1000, min: 50 })
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Amount must be at least 50 USDC.'
+      )
+    })
+
+    it('explicit error prop overrides the below-min error', () => {
+      renderInput({ value: '10.00', balance: 1000, min: 50, error: 'Custom error' })
+      expect(screen.getByRole('alert')).toHaveTextContent('Custom error')
+      expect(screen.queryByText(/amount must be at least/i)).not.toBeInTheDocument()
+    })
+
+    it('does not show a below-min error when min is not set', () => {
+      renderInput({ value: '10.00', balance: 1000 })
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('async validation (isLoading)', () => {
+    it('disables the input when isLoading is true', () => {
+      renderInput({ isLoading: true })
+      expect(screen.getByRole('textbox')).toBeDisabled()
+    })
+
+    it('shows a loading spinner when isLoading is true', () => {
+      renderInput({ isLoading: true })
+      const spinner = document.querySelector('.amountInput__spinner')
+      expect(spinner).toBeInTheDocument()
+    })
+
+    it('hides the currency label when isLoading is true', () => {
+      renderInput({ isLoading: true })
+      expect(screen.queryByText('USDC')).not.toBeInTheDocument()
+    })
+
+    it('shows Loading... placeholder when isLoading is true', () => {
+      renderInput({ isLoading: true })
+      expect(screen.getByRole('textbox')).toHaveAttribute('placeholder', 'Loading...')
+    })
+
+    it('clears the displayed value when isLoading is true', () => {
+      renderInput({ value: '100.00', isLoading: true })
+      expect(screen.getByRole('textbox')).toHaveValue('')
+    })
   })
 })

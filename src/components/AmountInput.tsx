@@ -15,6 +15,8 @@ export interface AmountInputProps extends NativeInputProps {
   onChange: (value: string) => void
   /** Available balance used by the Max button, preset disabled states, and over-balance validation. */
   balance: number
+  /** Minimum allowed amount; amounts below this trigger a validation error. */
+  min?: number
   /** Quick-select amounts rendered below the input. */
   presets?: number[]
   /** Currency label shown as the input adornment and in button labels. */
@@ -38,6 +40,7 @@ export default function AmountInput({
   value,
   onChange,
   balance,
+  min,
   presets = [100, 500, 1000],
   currencyLabel = 'USDC',
   error,
@@ -79,8 +82,8 @@ export default function AmountInput({
 
   // Notify caller when internal validity changes.
   useEffect(() => {
-    onValidityChange?.(!isOverBalance)
-  }, [isOverBalance, onValidityChange])
+    onValidityChange?.(!isOverBalance && !isBelowMin)
+  }, [isOverBalance, isBelowMin, onValidityChange])
 
   const displayValue = useMemo(() => {
     if (isFocused) return value
